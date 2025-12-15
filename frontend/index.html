@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP QC Checker - PDF Quality Control</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📋 TP QC Checker</h1>
+            <p class="tagline">Professional PDF & Image Quality Control</p>
+        </header>
+
+        <!-- Mode Toggle -->
+        <div class="mode-toggle-container">
+            <div class="mode-toggle">
+                <button class="mode-btn active" data-mode="pdf">
+                    📄 PDF Comparison
+                </button>
+                <button class="mode-btn" data-mode="image">
+                    🖼️ Image Comparison
+                </button>
+                <button class="mode-btn" data-mode="master-loa">
+                    ✅ Master/LOA Validation
+                </button>
+            </div>
+            <p class="mode-hint" id="mode-hint">Compare two PDF documents for quality control</p>
+        </div>
+
+        <!-- Upload Section (PDF) -->
+        <section id="upload-section" class="card">
+            <h2>Upload Documents</h2>
+            <div class="upload-grid">
+                <!-- Original PDF Upload -->
+                <div class="upload-box" id="original-upload">
+                    <div class="drop-zone" data-target="original">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12,19L8,15H10.5V12H13.5V15H16L12,19Z" />
+                        </svg>
+                        <p><strong>Original PDF</strong></p>
+                        <p class="hint">Drag & drop or click to browse</p>
+                        <input type="file" id="original-file" accept=".pdf" hidden>
+                    </div>
+                    <div class="file-info" id="original-info" style="display: none;">
+                        <div class="file-details">
+                            <svg class="file-icon" viewBox="0 0 24 24">
+                                <path
+                                    d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z" />
+                            </svg>
+                            <div>
+                                <p class="filename" id="original-filename"></p>
+                                <p class="filesize" id="original-size"></p>
+                            </div>
+                        </div>
+                        <button class="remove-btn" data-target="original">✕</button>
+                    </div>
+                </div>
+
+                <!-- Comparison PDF Upload -->
+                <div class="upload-box" id="comparison-upload">
+                    <div class="drop-zone" data-target="comparison">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12,19L8,15H10.5V12H13.5V15H16L12,19Z" />
+                        </svg>
+                        <p><strong>Comparison PDF</strong></p>
+                        <p class="hint">Drag & drop or click to browse</p>
+                        <input type="file" id="comparison-file" accept=".pdf" hidden>
+                    </div>
+                    <div class="file-info" id="comparison-info" style="display: none;">
+                        <div class="file-details">
+                            <svg class="file-icon" viewBox="0 0 24 24">
+                                <path
+                                    d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z" />
+                            </svg>
+                            <div>
+                                <p class="filename" id="comparison-filename"></p>
+                                <p class="filesize" id="comparison-size"></p>
+                            </div>
+                        </div>
+                        <button class="remove-btn" data-target="comparison">✕</button>
+                    </div>
+                </div>
+            </div>
+
+            <button id="compare-btn" class="primary-btn" disabled>
+                <span class="btn-text">Start Comparison</span>
+                <span class="btn-loader" style="display: none;"></span>
+            </button>
+
+            <div id="upload-progress" class="progress-container" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <p class="progress-text">Uploading files...</p>
+            </div>
+        </section>
+
+        <!-- Image Upload Section -->
+        <section id="image-upload-section" class="card" style="display: none;">
+            <h2>Upload Images</h2>
+            <p class="paste-hint">💡 Tip: You can also paste images directly using Ctrl+V</p>
+
+            <div class="upload-grid">
+                <!-- Original Image Upload -->
+                <div class="upload-box" id="image-original-upload">
+                    <div class="drop-zone" data-target="image-original">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M21,17H7V3H21M21,1H7A2,2 0 0,0 5,3V17A2,2 0 0,0 7,19H21A2,2 0 0,0 23,17V3A2,2 0 0,0 21,1M3,5H1V21A2,2 0 0,0 3,23H19V21H3M15.96,10.29L13.21,13.83L11.25,11.47L8.5,15H19.5L15.96,10.29Z" />
+                        </svg>
+                        <p><strong>Original Image</strong></p>
+                        <p class="hint">Drag & drop, click, or paste (Ctrl+V)</p>
+                        <input type="file" id="image-original-file" accept="image/*" hidden>
+                    </div>
+                    <div class="file-info" id="image-original-info" style="display: none;">
+                        <div class="image-preview">
+                            <img id="image-original-preview" src="" alt="Original">
+                        </div>
+                        <button class="remove-btn" data-target="image-original">✕</button>
+                    </div>
+                </div>
+
+                <!-- Comparison Image Upload -->
+                <div class="upload-box" id="image-comparison-upload">
+                    <div class="drop-zone" data-target="image-comparison">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M21,17H7V3H21M21,1H7A2,2 0 0,0 5,3V17A2,2 0 0,0 7,19H21A2,2 0 0,0 23,17V3A2,2 0 0,0 21,1M3,5H1V21A2,2 0 0,0 3,23H19V21H3M15.96,10.29L13.21,13.83L11.25,11.47L8.5,15H19.5L15.96,10.29Z" />
+                        </svg>
+                        <p><strong>Comparison Image</strong></p>
+                        <p class="hint">Drag & drop, click, or paste (Ctrl+V)</p>
+                        <input type="file" id="image-comparison-file" accept="image/*" hidden>
+                    </div>
+                    <div class="file-info" id="image-comparison-info" style="display: none;">
+                        <div class="image-preview">
+                            <img id="image-comparison-preview" src="" alt="Comparison">
+                        </div>
+                        <button class="remove-btn" data-target="image-comparison">✕</button>
+                    </div>
+                </div>
+            </div>
+
+            <button id="compare-images-btn" class="primary-btn" disabled>
+                <span class="btn-text">Compare Images</span>
+                <span class="btn-loader" style="display: none;"></span>
+            </button>
+
+            <div id="image-upload-progress" class="progress-container" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <p class="progress-text">Analyzing images...</p>
+            </div>
+        </section>
+
+        <!-- Master vs LOA Validation Section -->
+        <section id="master-loa-section" class="card" style="display: none;">
+            <h2>Master vs LOA Validation</h2>
+            <p class="paste-hint">📋 Upload Master PDF (golden reference), Annotation PDF (rules), and LOA PDF
+                (validation target)</p>
+
+            <div class="upload-grid-three">
+                <!-- Master PDF Upload -->
+                <div class="upload-box">
+                    <div class="drop-zone" data-target="master-pdf">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12,19L8,15H10.5V12H13.5V15H16L12,19Z" />
+                        </svg>
+                        <p><strong>Master Artwork</strong></p>
+                        <p class="hint">Golden reference for spacing & layout</p>
+                        <input type="file" id="master-pdf-file" accept=".pdf" hidden>
+                    </div>
+                    <div class="file-info" id="master-pdf-info" style="display: none;">
+                        <div class="file-details">
+                            <svg class="file-icon" viewBox="0 0 24 24">
+                                <path
+                                    d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z" />
+                            </svg>
+                            <div>
+                                <p class="filename" id="master-pdf-filename"></p>
+                                <p class="filesize" id="master-pdf-size"></p>
+                            </div>
+                        </div>
+                        <button class="remove-btn" data-target="master-pdf">✕</button>
+                    </div>
+                </div>
+
+                <!-- Annotation PDF Upload -->
+                <div class="upload-box">
+                    <div class="drop-zone" data-target="annotation-pdf">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12,19L8,15H10.5V12H13.5V15H16L12,19Z" />
+                        </svg>
+                        <p><strong>Annotation PDF</strong></p>
+                        <p class="hint">Rule authority for formatting</p>
+                        <input type="file" id="annotation-pdf-file" accept=".pdf" hidden>
+                    </div>
+                    <div class="file-info" id="annotation-pdf-info" style="display: none;">
+                        <div class="file-details">
+                            <svg class="file-icon" viewBox="0 0 24 24">
+                                <path
+                                    d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z" />
+                            </svg>
+                            <div>
+                                <p class="filename" id="annotation-pdf-filename"></p>
+                                <p class="filesize" id="annotation-pdf-size"></p>
+                            </div>
+                        </div>
+                        <button class="remove-btn" data-target="annotation-pdf">✕</button>
+                    </div>
+                </div>
+
+                <!-- LOA PDF Upload -->
+                <div class="upload-box">
+                    <div class="drop-zone" data-target="loa-pdf">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12,19L8,15H10.5V12H13.5V15H16L12,19Z" />
+                        </svg>
+                        <p><strong>LOA Artwork</strong></p>
+                        <p class="hint">Validation target to check</p>
+                        <input type="file" id="loa-pdf-file" accept=".pdf" hidden>
+                    </div>
+                    <div class="file-info" id="loa-pdf-info" style="display: none;">
+                        <div class="file-details">
+                            <svg class="file-icon" viewBox="0 0 24 24">
+                                <path
+                                    d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z" />
+                            </svg>
+                            <div>
+                                <p class="filename" id="loa-pdf-filename"></p>
+                                <p class="filesize" id="loa-pdf-size"></p>
+                            </div>
+                        </div>
+                        <button class="remove-btn" data-target="loa-pdf">✕</button>
+                    </div>
+                </div>
+            </div>
+
+            <button id="validate-loa-btn" class="primary-btn" disabled>
+                <span class="btn-text">Validate LOA</span>
+                <span class="btn-loader" style="display: none;"></span>
+            </button>
+
+            <div id="master-loa-progress" class="progress-container" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <p class="progress-text">Processing...</p>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" class="card" style="display: none;">
+            <div class="results-header">
+                <h2>Comparison Results</h2>
+                <div class="export-buttons">
+                    <button id="export-docx-btn" class="secondary-btn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        Export Word
+                    </button>
+                    <button id="export-btn" class="secondary-btn">
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <path
+                                d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12,19L8,15H10.5V12H13.5V15H16L12,19Z" />
+                        </svg>
+                        Export HTML
+                    </button>
+                </div>
+            </div>
+
+            <!-- Overall Score -->
+            <div class="score-card">
+                <div class="score-circle">
+                    <svg class="score-ring" viewBox="0 0 36 36">
+                        <path class="score-bg" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path id="score-progress" class="score-progress" stroke-dasharray="0, 100" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <div class="score-text">
+                        <span id="overall-score" class="score-number">0</span>
+                        <span class="score-label">Overall</span>
+                    </div>
+                </div>
+                <div class="score-info">
+                    <h3>Quality Assessment</h3>
+                    <p id="score-description">The documents are being compared...</p>
+                </div>
+            </div>
+
+            <!-- Detailed Results -->
+            <div class="results-grid">
+                <!-- Text Comparison -->
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>📝 Text Comparison</h3>
+                        <span class="result-score" id="text-score">-</span>
+                    </div>
+                    <div class="result-details" id="text-details">
+                        <div class="detail-item">
+                            <span class="label">Similarity:</span>
+                            <span class="value" id="text-similarity">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Differences:</span>
+                            <span class="value" id="text-differences">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Comparison -->
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>🖼️ Image Comparison</h3>
+                        <span class="result-score" id="image-score">-</span>
+                    </div>
+                    <div class="result-details" id="image-details">
+                        <div class="detail-item">
+                            <span class="label">SSIM Score:</span>
+                            <span class="value" id="image-ssim">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Difference:</span>
+                            <span class="value" id="image-diff">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Font Comparison -->
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>🔤 Font Analysis</h3>
+                        <span class="result-score" id="font-score">-</span>
+                    </div>
+                    <div class="result-details" id="font-details">
+                        <div class="detail-item">
+                            <span class="label">Fonts Match:</span>
+                            <span class="value" id="font-match">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Common Fonts:</span>
+                            <span class="value" id="font-common">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alignment -->
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>📐 Alignment</h3>
+                        <span class="result-score" id="alignment-score">-</span>
+                    </div>
+                    <div class="result-details" id="alignment-details">
+                        <div class="detail-item">
+                            <span class="label">Score:</span>
+                            <span class="value" id="alignment-value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Misaligned:</span>
+                            <span class="value" id="alignment-issues">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spacing -->
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>↔️ Spacing</h3>
+                        <span class="result-score" id="spacing-score">-</span>
+                    </div>
+                    <div class="result-details" id="spacing-details">
+                        <div class="detail-item">
+                            <span class="label">Consistency:</span>
+                            <span class="value" id="spacing-consistency">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Violations:</span>
+                            <span class="value" id="spacing-violations">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scaling -->
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>🔍 Scaling</h3>
+                        <span class="result-score" id="scaling-score">-</span>
+                    </div>
+                    <div class="result-details" id="scaling-details">
+                        <div class="detail-item">
+                            <span class="label">Score:</span>
+                            <span class="value" id="scaling-value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Issues:</span>
+                            <span class="value" id="scaling-issues">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Issue Details Modal -->
+        <div id="issue-details-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-title">Validation Details</h2>
+                    <span class="close-modal">&times;</span>
+                </div>
+                <div class="modal-body" id="modal-body">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
